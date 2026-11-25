@@ -1,9 +1,12 @@
-﻿namespace Basura_Alert_RD.Views;
+﻿using Microsoft.Maui.Controls;
 
-public partial class AlertasPage : ContentPage
+namespace Basura_Alert_RD.Views
 {
-    public AlertasPage()
+    public partial class AlertasPage : ContentPage
     {
-        InitializeComponent();
+        public AlertasPage()
+        {
+            InitializeComponent();
+        }
     }
 }

@@ -1,41 +1,60 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:Basura_Alert_RD.ViewModels"
+             xmlns:viewmodels="clr-namespace:Basura_Alert_RD.ViewModels"
              x:Class="Basura_Alert_RD.Views.CrearAlertaPage"
-             Title="Crear Alerta">
+             Title="{Binding TituloPagina}">
 
     <ContentPage.BindingContext>
-        <vm:CrearAlertaViewModel />
+        <viewmodels:CrearAlertaViewModel />
     </ContentPage.BindingContext>
 
-    <ScrollView Padding="20">
-        <VerticalStackLayout Spacing="15">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
 
-            <Label Text="Reportar Nueva Alerta" FontSize="22" FontAttributes="Bold" TextColor="#166534" />
+            <Label Text="{Binding TituloPagina}" 
+                   FontSize="20" 
+                   FontAttributes="Bold" 
+                   TextColor="#1E4620" 
+                   Margin="0,0,0,10"/>
 
-            <!-- Campo Título -->
-            <Label Text="Título de la Alerta" FontAttributes="Bold" />
-            <Entry Placeholder="Ej. Acumulación de basura en la av. principal" Text="{Binding Titulo}" />
-            <Label Text="{Binding ErrorTitulo}" TextColor="Red" FontSize="12" IsVisible="{Binding TieneErrorTitulo}" />
+            <!-- Título -->
+            <Label Text="Título de la Alerta:" FontSize="14" TextColor="#333333"/>
+            <Entry Text="{Binding Titulo}" Placeholder="Ej. Acumulación de escombros"/>
+            <Label Text="{Binding TituloError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasTituloError}"/>
 
-            <!-- Campo Ubicación -->
-            <Label Text="Ubicación" FontAttributes="Bold" />
-            <Entry Placeholder="Ej. Calle Los Pinos, Engombe" Text="{Binding Ubicacion}" />
-            <Label Text="{Binding ErrorUbicacion}" TextColor="Red" FontSize="12" IsVisible="{Binding TieneErrorUbicacion}" />
+            <!-- Ubicación / Sector -->
+            <Label Text="Sector / Ubicación:" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
+            <Entry Text="{Binding Ubicacion}" Placeholder="Ej. Calle Los Pinos"/>
+            <Label Text="{Binding UbicacionError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasUbicacionError}"/>
 
-            <!-- Campo Descripción -->
-            <Label Text="Descripción" FontAttributes="Bold" />
-            <Editor Placeholder="Detalles de la situación..." HeightRequest="100" Text="{Binding Descripcion}" />
-            <Label Text="{Binding ErrorDescripcion}" TextColor="Red" FontSize="12" IsVisible="{Binding TieneErrorDescripcion}" />
+            <!-- Descripción -->
+            <Label Text="Descripción (Opcional):" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
+            <Editor Text="{Binding Descripcion}" Placeholder="Detalles adicionales..." HeightRequest="80"/>
 
-            <!-- Botón Guardar -->
-            <Button Text="Guardar Alerta" 
-                    Command="{Binding GuardarAlertaCommand}" 
-                    BackgroundColor="#166534" 
-                    TextColor="White" 
-                    FontAttributes="Bold" 
-                    Margin="0,15,0,0" />
+            <!-- Reportado por -->
+            <Label Text="Reportado por:" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
+            <Entry Text="{Binding ReportadoPor}"/>
+
+            <!-- Botón Guardar (Sirve para Crear o Editar) -->
+            <Button Text="Guardar Registro" 
+                    Command="{Binding GuardarAlertaCommand}"
+                    BackgroundColor="#1E4620"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    Margin="0,15,0,0"/>
+
+            <!-- Botón Eliminar en Formulario (Solo visible en Modo Edición) -->
+            <Button Text="Eliminar Alerta" 
+                    Command="{Binding EliminarAlertaFormularioCommand}"
+                    BackgroundColor="#D9534F"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="48"
+                    IsVisible="{Binding IsEditing}"/>
 
         </VerticalStackLayout>
     </ScrollView>

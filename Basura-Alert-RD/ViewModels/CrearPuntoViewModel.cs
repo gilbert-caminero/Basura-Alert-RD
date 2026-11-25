@@ -1,56 +1,131 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Controls;
 using Basura_Alert_RD.Models;
+using Basura_Alert_RD.Services;
 
-namespace Basura_Alert_RD.ViewModels;
-
-public partial class CrearPuntoViewModel : ObservableObject
+namespace Basura_Alert_RD.ViewModels
 {
-    [ObservableProperty]
-    private string nombrePunto;
-
-    [ObservableProperty]
-    private string direccion;
-
-    [ObservableProperty]
-    private string horario;
-
-    [ObservableProperty]
-    private string tipoMaterial = "General";
-
-    [RelayCommand]
-    private async Task GuardarPunto()
+    [QueryProperty(nameof(PuntoExistente), "Punto")]
+    public partial class CrearPuntoViewModel : ObservableObject
     {
-        if (string.IsNullOrWhiteSpace(NombrePunto) || string.IsNullOrWhiteSpace(Direccion))
+        private PuntoReciclaje _puntoExistente;
+
+        public PuntoReciclaje PuntoExistente
         {
-            await Shell.Current.DisplayAlert("Error", "Por favor completa el nombre y la dirección del punto.", "OK");
-            return;
+            get => _puntoExistente;
+            set
+            {
+                SetProperty(ref _puntoExistente, value);
+                if (_puntoExistente != null)
+                {
+                    // MODO EDICIÓN
+                    IsEditing = true;
+                    TituloPagina = "Editar Punto de Reciclaje";
+                    NombrePunto = _puntoExistente.NombrePunto;
+                    Ubicacion = _puntoExistente.Ubicacion;
+                    Horario = _puntoExistente.Horario;
+                }
+                else
+                {
+                    // MODO CREACIÓN (Formulario limpio)
+                    IsEditing = false;
+                    TituloPagina = "Nuevo Punto de Reciclaje";
+                    LimpiarFormularioInterno();
+                }
+            }
         }
 
-        // Creamos la entidad sincronizada con las propiedades del modelo
-        var nuevoPunto = new PuntoReciclaje
+        [ObservableProperty]
+        private string tituloPagina = "Nuevo Punto de Reciclaje";
+
+        [ObservableProperty]
+        private bool isEditing;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(NombreError))]
+        [NotifyPropertyChangedFor(nameof(HasNombreError))]
+        private string nombrePunto = string.Empty;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(UbicacionError))]
+        [NotifyPropertyChangedFor(nameof(HasUbicacionError))]
+        private string ubicacion = string.Empty;
+
+        [ObservableProperty]
+        private string horario = string.Empty;
+
+        // Propiedades para las validaciones y textos de error en rojo
+        public bool HasNombreError => string.IsNullOrWhiteSpace(NombrePunto);
+        public string NombreError => HasNombreError ? "El nombre del punto es obligatorio." : string.Empty;
+
+        public bool HasUbicacionError => string.IsNullOrWhiteSpace(Ubicacion);
+        public string UbicacionError => HasUbicacionError ? "La ubicación o dirección es obligatoria." : string.Empty;
+
+        [RelayCommand]
+        private async Task GuardarPuntoAsync()
         {
-            Id = AlertasViewModel.ListaPuntos.Count + 1,
-            Nombre = NombrePunto,
-            NombrePunto = NombrePunto,
-            Direccion = Direccion,
-            Ubicacion = Direccion,
-            Horario = string.IsNullOrWhiteSpace(Horario) ? "8:00 AM - 5:00 PM" : Horario,
-            TipoMaterial = TipoMaterial
-        };
+            OnPropertyChanged(nameof(HasNombreError));
+            OnPropertyChanged(nameof(NombreError));
+            OnPropertyChanged(nameof(HasUbicacionError));
+            OnPropertyChanged(nameof(UbicacionError));
 
-        // Guardamos directamente en la lista compartida
-        AlertasViewModel.ListaPuntos.Add(nuevoPunto);
+            if (HasNombreError || HasUbicacionError)
+            {
+                return; // Bloquea si hay campos obligatorios vacíos
+            }
 
-        await Shell.Current.DisplayAlert("¡Éxito!", "El punto de reciclaje ha sido guardado correctamente.", "OK");
+            if (IsEditing && PuntoExistente != null)
+            {
+                // Actualizar registro existente
+                PuntoExistente.NombrePunto = NombrePunto.Trim();
+                PuntoExistente.Ubicacion = Ubicacion.Trim();
+                PuntoExistente.Horario = string.IsNullOrWhiteSpace(Horario) ? "8:00 AM - 5:00 PM" : Horario.Trim();
 
-        // Limpiamos los campos del formulario
-        NombrePunto = string.Empty;
-        Direccion = string.Empty;
-        Horario = string.Empty;
-        TipoMaterial = "General";
+                await Shell.Current.DisplayAlert("¡Éxito!", "Punto de reciclaje actualizado correctamente.", "OK");
+            }
+            else
+            {
+                // Crear nuevo registro
+                await AlarmaService.AgregarPuntoReciclajeAsync(
+                    NombrePunto.Trim(),
+                    Ubicacion.Trim(),
+                    string.IsNullOrWhiteSpace(Horario) ? "8:00 AM - 5:00 PM" : Horario.Trim()
+                );
 
-        // Regresa a la vista anterior (Gestión General)
-        await Shell.Current.GoToAsync("..");
+                await Shell.Current.DisplayAlert("¡Éxito!", "Punto de reciclaje creado correctamente.", "OK");
+            }
+
+            // Regresar a la pantalla anterior
+            await Shell.Current.GoToAsync("..");
+        }
+
+        [RelayCommand]
+        private async Task EliminarPuntoFormularioAsync()
+        {
+            if (PuntoExistente == null) return;
+
+            bool confirmar = await Shell.Current.DisplayAlert("Confirmar eliminación", "¿Estás seguro de que deseas eliminar este punto de reciclaje?", "Sí", "No");
+            if (confirmar)
+            {
+                await AlarmaService.EliminarPuntoReciclajeAsync(PuntoExistente);
+                await Shell.Current.DisplayAlert("Eliminado", "El punto de reciclaje fue eliminado.", "OK");
+                await Shell.Current.GoToAsync("..");
+            }
+        }
+
+        private void LimpiarFormularioInterno()
+        {
+            NombrePunto = string.Empty;
+            Ubicacion = string.Empty;
+            Horario = string.Empty;
+
+            OnPropertyChanged(nameof(HasNombreError));
+            OnPropertyChanged(nameof(NombreError));
+            OnPropertyChanged(nameof(HasUbicacionError));
+            OnPropertyChanged(nameof(UbicacionError));
+        }
     }
 }

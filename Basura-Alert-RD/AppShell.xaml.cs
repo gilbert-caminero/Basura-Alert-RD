@@ -9,6 +9,10 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         Routing.RegisterRoute(nameof(LoginPage), typeof(LoginPage));
+
+        // Rutas esenciales para la Actividad 5 (Modo Creación y Edición)
+        Routing.RegisterRoute(nameof(CrearAlertaPage), typeof(CrearAlertaPage));
+        Routing.RegisterRoute(nameof(CrearPuntoPage), typeof(CrearPuntoPage));
     }
 
     // Método para habilitar el menú lateral tras un login exitoso

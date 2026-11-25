@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="Basura-Alert-RD/Basura-Alert-RD.csproj" />
+  <Project Path="Basura-Alert-RD/Basura-Alert-RD.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>
