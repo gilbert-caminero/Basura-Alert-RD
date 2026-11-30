@@ -1,4 +1,6 @@
-﻿namespace Basura_Alert_RD.Views;
+﻿using Microsoft.Maui.Controls;
+
+namespace Basura_Alert_RD.Views;
 
 public partial class LoginPage : ContentPage
 {

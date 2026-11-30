@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Basura_Alert_RD.ViewModels"
              x:Class="Basura_Alert_RD.Views.CrearPuntoPage"
-             Title="{Binding TituloPagina}">
+             Title="{Binding TituloPantalla}">
 
     <ContentPage.BindingContext>
         <viewmodels:CrearPuntoViewModel />
@@ -12,45 +12,64 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="12">
 
-            <Label Text="{Binding TituloPagina}" 
-                   FontSize="20" 
-                   FontAttributes="Bold" 
-                   TextColor="#1E4620" 
-                   Margin="0,0,0,10"/>
+            <Label Text="{Binding TituloPantalla}"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="#1E4620" />
 
-            <!-- Nombre del Punto -->
-            <Label Text="Nombre del Punto:" FontSize="14" TextColor="#333333"/>
-            <Entry Text="{Binding NombrePunto}" Placeholder="Ej. Centro Verde Central"/>
-            <Label Text="{Binding NombreError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasNombreError}"/>
+            <Label Text="Nombre del punto" FontAttributes="Bold" />
+            <Entry Text="{Binding NombrePunto}" Placeholder="Ej. Punto Engombe" />
 
-            <!-- Ubicación -->
-            <Label Text="Ubicación / Dirección:" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
-            <Entry Text="{Binding Ubicacion}" Placeholder="Ej. Av. Luperón Esq. Kennedy"/>
-            <Label Text="{Binding UbicacionError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasUbicacionError}"/>
+            <Label Text="Ubicación" FontAttributes="Bold" />
+            <Entry Text="{Binding Ubicacion}" Placeholder="Ej. Zona Universitaria" />
 
-            <!-- Horario -->
-            <Label Text="Horario (Opcional):" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
-            <Entry Text="{Binding Horario}" Placeholder="Ej. 8:00 AM - 5:00 PM"/>
+            <Label Text="Horario" FontAttributes="Bold" />
+            <Entry Text="{Binding Horario}" Placeholder="Ej. 8:00 AM - 5:00 PM" />
 
-            <!-- Botón Guardar (Sirve para Crear o Editar) -->
-            <Button Text="Guardar Registro" 
-                    Command="{Binding GuardarPuntoCommand}"
-                    BackgroundColor="#1E4620"
+            <Label Text="Tipo de material" FontAttributes="Bold" />
+            <Picker SelectedItem="{Binding TipoMaterial}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>General</x:String>
+                        <x:String>Plástico y Cartón</x:String>
+                        <x:String>Vidrio y Metal</x:String>
+                        <x:String>Electrónicos</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <Label Text="Publicado por" FontAttributes="Bold" />
+            <Entry Text="{Binding CreadoPor}" Placeholder="Nombre de usuario" />
+
+            <Label Text="{Binding MensajeError}"
+                   TextColor="#DC2626"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   IsVisible="{Binding TieneError}" />
+
+            <Button Text="{Binding TextoBotonGuardar}"
+                    Command="{Binding GuardarCommand}"
+                    BackgroundColor="#2E7D32"
                     TextColor="White"
                     FontAttributes="Bold"
                     CornerRadius="8"
-                    HeightRequest="48"
-                    Margin="0,15,0,0"/>
+                    HeightRequest="46" />
 
-            <!-- Botón Eliminar en Formulario (Solo visible en Modo Edición) -->
-            <Button Text="Eliminar Punto" 
-                    Command="{Binding EliminarPuntoFormularioCommand}"
+            <Button Text="Eliminar Punto"
+                    Command="{Binding EliminarCommand}"
+                    IsVisible="{Binding EsEdicion}"
                     BackgroundColor="#D9534F"
                     TextColor="White"
                     FontAttributes="Bold"
                     CornerRadius="8"
-                    HeightRequest="48"
-                    IsVisible="{Binding IsEditing}"/>
+                    HeightRequest="44" />
+
+            <Button Text="Cancelar"
+                    Command="{Binding CancelarCommand}"
+                    BackgroundColor="#E2E8F0"
+                    TextColor="#1E293B"
+                    CornerRadius="8"
+                    HeightRequest="42" />
 
         </VerticalStackLayout>
     </ScrollView>

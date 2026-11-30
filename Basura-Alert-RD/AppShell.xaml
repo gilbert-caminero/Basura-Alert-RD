@@ -1,49 +1,45 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:views="clr-namespace:Basura_Alert_RD.Views"
-    x:Class="Basura_Alert_RD.AppShell"
-    Shell.FlyoutBehavior="Disabled">
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:Basura_Alert_RD.Views"
+       x:Class="Basura_Alert_RD.AppShell"
+       FlyoutBehavior="Disabled">
 
-    <!-- Pantalla de Login (Oculta del menú lateral) -->
-    <ShellContent
-        Title="Login"
-        ContentTemplate="{DataTemplate views:LoginPage}"
-        Route="LoginPage"
-        FlyoutItemIsVisible="False" />
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="16" BackgroundColor="#1E7E34" Spacing="4">
+            <Label Text="Basura-Alert-RD"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="White" />
+            <Label Text="Gestión comunitaria y reciclaje"
+                   FontSize="12"
+                   TextColor="#E8F5E9" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
 
-    <!-- Opciones del menú lateral y de navegación general -->
-    <ShellContent
-        Title="Inicio"
-        ContentTemplate="{DataTemplate views:InicioPage}"
-        Route="InicioPage" />
+    <ShellContent Title="Iniciar Sesión"
+                  Route="LoginPage"
+                  Shell.FlyoutItemIsVisible="False"
+                  Shell.FlyoutBehavior="Disabled"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
 
-    <ShellContent
-        Title="Registros y Alertas"
-        ContentTemplate="{DataTemplate views:AlertasPage}"
-        Route="AlertasPage" />
+    <FlyoutItem Title="Panel Principal" Route="InicioPage">
+        <ShellContent ContentTemplate="{DataTemplate views:InicioPage}" Route="InicioPage" />
+    </FlyoutItem>
 
-    <ShellContent
-        Title="Crear Alerta"
-        ContentTemplate="{DataTemplate views:CrearAlertaPage}"
-        Route="CrearAlertaPage" />
+    <FlyoutItem Title="Gestión General" Route="AlertasPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AlertasPage}" Route="AlertasPage" />
+    </FlyoutItem>
 
-    <ShellContent
-        Title="Crear Punto"
-        ContentTemplate="{DataTemplate views:CrearPuntoPage}"
-        Route="CrearPuntoPage" />
-
-    <!-- Botón de Cerrar Sesión fijo en el pie del menú lateral -->
     <Shell.FlyoutFooter>
-        <VerticalStackLayout Padding="20" Spacing="10">
-            <Button Text="🚪 Cerrar Sesión" 
-                    Command="{Binding Source={RelativeSource AncestorType={x:Type Shell}}, Path=CerrarSesionCommand}"
-                    BackgroundColor="#EF4444" 
-                    TextColor="White" 
-                    FontAttributes="Bold" 
-                    CornerRadius="10" 
-                    HeightRequest="45" />
+        <VerticalStackLayout Padding="12" BackgroundColor="#F8FAFC">
+            <Button Text="Cerrar Sesión"
+                    Clicked="OnCerrarSesionClicked"
+                    BackgroundColor="#DC2626"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    HeightRequest="42" />
         </VerticalStackLayout>
     </Shell.FlyoutFooter>
 

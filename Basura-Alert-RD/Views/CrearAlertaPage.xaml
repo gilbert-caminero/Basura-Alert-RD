@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:Basura_Alert_RD.ViewModels"
              x:Class="Basura_Alert_RD.Views.CrearAlertaPage"
-             Title="{Binding TituloPagina}">
+             Title="{Binding TituloPantalla}">
 
     <ContentPage.BindingContext>
         <viewmodels:CrearAlertaViewModel />
@@ -12,49 +12,70 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="12">
 
-            <Label Text="{Binding TituloPagina}" 
-                   FontSize="20" 
-                   FontAttributes="Bold" 
-                   TextColor="#1E4620" 
-                   Margin="0,0,0,10"/>
+            <Label Text="{Binding TituloPantalla}"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="#1E4620" />
 
-            <!-- Título -->
-            <Label Text="Título de la Alerta:" FontSize="14" TextColor="#333333"/>
-            <Entry Text="{Binding Titulo}" Placeholder="Ej. Acumulación de escombros"/>
-            <Label Text="{Binding TituloError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasTituloError}"/>
+            <Label Text="Título de la alerta" FontAttributes="Bold" />
+            <Entry Text="{Binding Titulo}" Placeholder="Ej. Acumulación en vía" />
 
-            <!-- Ubicación / Sector -->
-            <Label Text="Sector / Ubicación:" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
-            <Entry Text="{Binding Ubicacion}" Placeholder="Ej. Calle Los Pinos"/>
-            <Label Text="{Binding UbicacionError}" TextColor="#D9534F" FontSize="12" IsVisible="{Binding HasUbicacionError}"/>
+            <Label Text="Sector" FontAttributes="Bold" />
+            <Entry Text="{Binding Sector}" Placeholder="Ej. Palacio de Engombe" />
 
-            <!-- Descripción -->
-            <Label Text="Descripción (Opcional):" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
-            <Editor Text="{Binding Descripcion}" Placeholder="Detalles adicionales..." HeightRequest="80"/>
+            <Label Text="{Binding AvisoSectorRecurrente}"
+                   TextColor="#D97706"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   IsVisible="{Binding TieneAvisoSector}" />
 
-            <!-- Reportado por -->
-            <Label Text="Reportado por:" FontSize="14" TextColor="#333333" Margin="0,5,0,0"/>
-            <Entry Text="{Binding ReportadoPor}"/>
+            <Label Text="Prioridad" FontAttributes="Bold" />
+            <Picker SelectedItem="{Binding NivelPrioridad}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Alta</x:String>
+                        <x:String>Media</x:String>
+                        <x:String>Baja</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
 
-            <!-- Botón Guardar (Sirve para Crear o Editar) -->
-            <Button Text="Guardar Registro" 
-                    Command="{Binding GuardarAlertaCommand}"
+            <Label Text="Reportado por" FontAttributes="Bold" />
+            <Entry Text="{Binding ReportadoPor}" Placeholder="Nombre de usuario" />
+
+            <Label Text="Descripción" FontAttributes="Bold" />
+            <Editor Text="{Binding Descripcion}" Placeholder="Detalles de la situación..." HeightRequest="90" />
+
+            <!-- Mensaje inline de error o duplicidad -->
+            <Label Text="{Binding MensajeError}"
+                   TextColor="#DC2626"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   IsVisible="{Binding TieneError}" />
+
+            <Button Text="{Binding TextoBotonGuardar}"
+                    Command="{Binding GuardarCommand}"
                     BackgroundColor="#1E4620"
                     TextColor="White"
                     FontAttributes="Bold"
                     CornerRadius="8"
-                    HeightRequest="48"
-                    Margin="0,15,0,0"/>
+                    HeightRequest="46" />
 
-            <!-- Botón Eliminar en Formulario (Solo visible en Modo Edición) -->
-            <Button Text="Eliminar Alerta" 
-                    Command="{Binding EliminarAlertaFormularioCommand}"
+            <Button Text="Eliminar Alerta"
+                    Command="{Binding EliminarCommand}"
+                    IsVisible="{Binding EsEdicion}"
                     BackgroundColor="#D9534F"
                     TextColor="White"
                     FontAttributes="Bold"
                     CornerRadius="8"
-                    HeightRequest="48"
-                    IsVisible="{Binding IsEditing}"/>
+                    HeightRequest="44" />
+
+            <Button Text="Cancelar"
+                    Command="{Binding CancelarCommand}"
+                    BackgroundColor="#E2E8F0"
+                    TextColor="#1E293B"
+                    CornerRadius="8"
+                    HeightRequest="42" />
 
         </VerticalStackLayout>
     </ScrollView>

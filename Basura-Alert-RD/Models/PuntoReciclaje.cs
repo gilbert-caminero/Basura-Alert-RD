@@ -1,12 +1,18 @@
-﻿namespace Basura_Alert_RD.Models;
+﻿using SQLite;
 
+namespace Basura_Alert_RD.Models;
+
+[Table("PuntosReciclaje")]
 public class PuntoReciclaje
 {
+    [PrimaryKey, AutoIncrement]
     public int Id { get; set; }
-    public string NombrePunto { get; set; }
-    public string Ubicacion { get; set; }
-    public string Horario { get; set; }
-    public string Nombre { get; set; }
-    public string Direccion { get; set; }
-    public string TipoMaterial { get; set; }
+
+    [Unique]
+    public string NombrePunto { get; set; } = string.Empty;
+
+    public string Ubicacion { get; set; } = string.Empty;
+    public string Horario { get; set; } = string.Empty;
+    public string TipoMaterial { get; set; } = "General";
+    public string CreadoPor { get; set; } = "Admin";
 }

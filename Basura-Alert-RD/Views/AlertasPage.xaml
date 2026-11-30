@@ -39,31 +39,53 @@
                    FontAttributes="Bold" 
                    TextColor="#1E4620" />
 
-            <CollectionView ItemsSource="{Binding Alertas}">
+            <Label Text="{Binding ResumenBloqueados}"
+                   FontSize="12"
+                   TextColor="#B45309" />
+
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <Switch IsToggled="{Binding OcultarAlertasDeBloqueados}" />
+                <Label Text="Ocultar notificaciones de usuarios bloqueados"
+                       FontSize="12"
+                       TextColor="#334155"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <CollectionView ItemsSource="{Binding AlertasVisibles}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Frame Margin="0,4" Padding="12" CornerRadius="8" BackgroundColor="#FFFFFF" BorderColor="#E0E0E0">
-                            <!-- TapGestureRecognizer garantiza que el toque abra la edición al instante -->
                             <Frame.GestureRecognizers>
                                 <TapGestureRecognizer 
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:AlertasViewModel}}, Path=TocarAlertaCommand}"
                                     CommandParameter="{Binding .}" />
                             </Frame.GestureRecognizers>
 
-                            <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
-
-                                <!-- Datos de la Alerta (Incluyendo Descripción) -->
+                            <Grid ColumnDefinitions="*, Auto, Auto" VerticalOptions="Center">
                                 <VerticalStackLayout Spacing="3" Grid.Column="0">
                                     <Label Text="{Binding Titulo}" FontAttributes="Bold" FontSize="15" TextColor="#222222"/>
+                                    <Label Text="{Binding NivelPrioridad, StringFormat='Prioridad: {0}'}" FontSize="12" FontAttributes="Bold" TextColor="#1E4620"/>
                                     <Label Text="{Binding Sector, StringFormat='Sector: {0}'}" FontSize="13" TextColor="#666666"/>
                                     <Label Text="{Binding Descripcion, StringFormat='Detalle: {0}'}" FontSize="12" TextColor="#555555" LineBreakMode="TailTruncation"/>
                                     <Label Text="{Binding ReportadoPor, StringFormat='Reportado por: {0}'}" FontSize="11" TextColor="#888888"/>
                                     <Label Text="{Binding FechaHora, StringFormat='Fecha: {0:dd/MM/yyyy hh:mm tt}'}" FontSize="10" TextColor="#A0A0A0"/>
                                 </VerticalStackLayout>
 
-                                <!-- Botón de borrar al lado con confirmación -->
-                                <Button Text="🗑️" 
+                                <Button Text="🔕" 
                                         Grid.Column="1"
+                                        Margin="0,0,6,0"
+                                        BackgroundColor="#F59E0B"
+                                        TextColor="White"
+                                        FontSize="12"
+                                        HeightRequest="38"
+                                        WidthRequest="42"
+                                        CornerRadius="6"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:AlertasViewModel}}, Path=AlternarBloqueoUsuarioCommand}"
+                                        CommandParameter="{Binding ReportadoPor}"
+                                        VerticalOptions="Center"/>
+
+                                <Button Text="🗑️" 
+                                        Grid.Column="2"
                                         BackgroundColor="#D9534F"
                                         TextColor="White"
                                         FontSize="12"
@@ -73,7 +95,6 @@
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:AlertasViewModel}}, Path=EliminarAlertaFilaCommand}"
                                         CommandParameter="{Binding .}"
                                         VerticalOptions="Center"/>
-
                             </Grid>
                         </Frame>
                     </DataTemplate>
@@ -88,7 +109,7 @@
                    FontAttributes="Bold" 
                    TextColor="#1E4620" />
 
-            <CollectionView ItemsSource="{Binding PuntosReciclaje}">
+            <CollectionView ItemsSource="{Binding PuntosVisibles}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Frame Margin="0,4" Padding="12" CornerRadius="8" BackgroundColor="#FFFFFF" BorderColor="#E0E0E0">
@@ -98,18 +119,30 @@
                                     CommandParameter="{Binding .}" />
                             </Frame.GestureRecognizers>
 
-                            <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
-
-                                <!-- Datos del Punto de Reciclaje -->
+                            <Grid ColumnDefinitions="*, Auto, Auto" VerticalOptions="Center">
                                 <VerticalStackLayout Spacing="3" Grid.Column="0">
                                     <Label Text="{Binding NombrePunto}" FontAttributes="Bold" FontSize="15" TextColor="#222222"/>
+                                    <Label Text="{Binding TipoMaterial, StringFormat='Material: {0}'}" FontSize="12" FontAttributes="Bold" TextColor="#2E7D32"/>
                                     <Label Text="{Binding Ubicacion, StringFormat='Ubicación: {0}'}" FontSize="13" TextColor="#666666"/>
                                     <Label Text="{Binding Horario, StringFormat='Horario: {0}'}" FontSize="12" TextColor="#888888"/>
+                                    <Label Text="{Binding CreadoPor, StringFormat='Creado por: {0}'}" FontSize="11" TextColor="#888888"/>
                                 </VerticalStackLayout>
 
-                                <!-- Botón de borrar al lado con confirmación -->
-                                <Button Text="🗑️" 
+                                <Button Text="🔕" 
                                         Grid.Column="1"
+                                        Margin="0,0,6,0"
+                                        BackgroundColor="#F59E0B"
+                                        TextColor="White"
+                                        FontSize="12"
+                                        HeightRequest="38"
+                                        WidthRequest="42"
+                                        CornerRadius="6"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:AlertasViewModel}}, Path=AlternarBloqueoUsuarioCommand}"
+                                        CommandParameter="{Binding CreadoPor}"
+                                        VerticalOptions="Center"/>
+
+                                <Button Text="🗑️" 
+                                        Grid.Column="2"
                                         BackgroundColor="#D9534F"
                                         TextColor="White"
                                         FontSize="12"
@@ -119,7 +152,6 @@
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:AlertasViewModel}}, Path=EliminarPuntoFilaCommand}"
                                         CommandParameter="{Binding .}"
                                         VerticalOptions="Center"/>
-
                             </Grid>
                         </Frame>
                     </DataTemplate>

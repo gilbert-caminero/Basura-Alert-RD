@@ -1,35 +1,51 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Threading.Tasks;
-using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Controls;
 using Basura_Alert_RD.Models;
 using Basura_Alert_RD.Services;
 
 namespace Basura_Alert_RD.ViewModels;
 
-public class MainViewModel
+public partial class MainViewModel : ObservableObject
 {
-    public ObservableCollection<AlarmaBasura> Alertas { get; set; } = new();
+    [ObservableProperty]
+    private ObservableCollection<AlarmaBasura> alertasRecientes = new();
 
-    public ICommand CargarAlertasCommand { get; }
+    [ObservableProperty]
+    private bool estaCargando;
 
     public MainViewModel()
     {
-        CargarAlertasCommand = new Command(async () => await CargarAlertasAsync());
-
-        // Carga inicial
-        _ = CargarAlertasAsync();
+        AlertasRecientes = AlarmaService.Alertas;
     }
 
-    public async Task CargarAlertasAsync()
+    [RelayCommand]
+    private async Task CargarAlertasAsync()
     {
-        var lista = await AlarmaService.ObtenerAlertasRecientesAsync();
-
-        Alertas.Clear();
-        foreach (var alerta in lista)
+        if (EstaCargando) return;
+        EstaCargando = true;
+        try
         {
-            Alertas.Add(alerta);
+            await AlarmaService.InicializarAsync();
+            AlertasRecientes = AlarmaService.Alertas;
         }
+        finally
+        {
+            EstaCargando = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task IrAAlertasAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(Views.AlertasPage));
+    }
+
+    [RelayCommand]
+    private async Task IrACrearAlertaAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(Views.CrearAlertaPage));
     }
 }

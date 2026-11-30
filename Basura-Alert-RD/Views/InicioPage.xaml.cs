@@ -1,4 +1,9 @@
-﻿namespace Basura_Alert_RD.Views;
+﻿using System;
+using Microsoft.Maui.Controls;
+using Basura_Alert_RD.Services;
+using Basura_Alert_RD.ViewModels;
+
+namespace Basura_Alert_RD.Views;
 
 public partial class InicioPage : ContentPage
 {
@@ -7,18 +12,37 @@ public partial class InicioPage : ContentPage
         InitializeComponent();
     }
 
-    private async void OnCrearAlertaClicked(object sender, EventArgs e)
+    protected override async void OnAppearing()
     {
-        await Shell.Current.GoToAsync("//CrearAlertaPage");
+        base.OnAppearing();
+
+        if (Shell.Current != null && AlarmaService.UsuarioActual != null)
+        {
+            Shell.Current.FlyoutBehavior = FlyoutBehavior.Flyout;
+        }
+
+        try
+        {
+            await AlarmaService.InicializarAsync();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Aviso de base de datos", ex.Message, "OK");
+        }
+
+        if (BindingContext is InicioViewModel vm)
+            vm.RefrescarResumen();
     }
 
-    private async void OnCrearPuntoClicked(object sender, EventArgs e)
+    private async void OnCerrarSesionClicked(object sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("//CrearPuntoPage");
-    }
+        if (Shell.Current != null)
+        {
+            Shell.Current.FlyoutIsPresented = false;
+            Shell.Current.FlyoutBehavior = FlyoutBehavior.Disabled;
+        }
 
-    private async void OnVerAlertasClicked(object sender, EventArgs e)
-    {
-        await Shell.Current.GoToAsync("//AlertasPage");
+        AlarmaService.UsuarioActual = null;
+        await Shell.Current.GoToAsync("//LoginPage");
     }
 }

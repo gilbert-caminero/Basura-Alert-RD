@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,132 +7,159 @@ using Microsoft.Maui.Controls;
 using Basura_Alert_RD.Models;
 using Basura_Alert_RD.Services;
 
-namespace Basura_Alert_RD.ViewModels
-{
-    [QueryProperty(nameof(AlarmaExistente), "Alarma")]
-    public partial class CrearAlertaViewModel : ObservableObject
-    {
-        private AlarmaBasura _alarmaExistente;
+namespace Basura_Alert_RD.ViewModels;
 
-        public AlarmaBasura AlarmaExistente
+public partial class CrearAlertaViewModel : ObservableObject, IQueryAttributable
+{
+    private AlarmaBasura _alertaEnEdicion;
+    private int _idEditando;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TituloPantalla))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    [NotifyPropertyChangedFor(nameof(EsEdicion))]
+    private bool esModoEdicion;
+
+    public bool EsEdicion => EsModoEdicion;
+    public string TituloPantalla => EsModoEdicion ? "Editar Alerta" : "Nueva Alerta";
+    public string TextoBotonGuardar => EsModoEdicion ? "Guardar Cambios" : "Guardar Alerta";
+
+    [ObservableProperty]
+    private string titulo = string.Empty;
+
+    [ObservableProperty]
+    private string sector = string.Empty;
+
+    [ObservableProperty]
+    private string prioridad = "Media";
+
+    [ObservableProperty]
+    private string reportadoPor = string.Empty;
+
+    [ObservableProperty]
+    private string descripcion = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TieneError))]
+    private string mensajeError = string.Empty;
+
+    public bool TieneError => !string.IsNullOrWhiteSpace(MensajeError);
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query != null && query.TryGetValue("Alerta", out var obj) && obj is AlarmaBasura alerta)
         {
-            get => _alarmaExistente;
-            set
-            {
-                SetProperty(ref _alarmaExistente, value);
-                if (_alarmaExistente != null)
-                {
-                    // Modo Edición
-                    IsEditing = true;
-                    TituloPagina = "Editar Alerta Ciudadana";
-                    Titulo = _alarmaExistente.Titulo;
-                    Ubicacion = _alarmaExistente.Sector;
-                    Descripcion = _alarmaExistente.Descripcion;
-                    ReportadoPor = _alarmaExistente.ReportadoPor;
-                }
-                else
-                {
-                    // Modo Creación
-                    IsEditing = false;
-                    TituloPagina = "Nueva Alerta Ciudadana";
-                    LimpiarFormularioInterno();
-                }
-            }
+            _alertaEnEdicion = alerta;
+            _idEditando = alerta.Id;
+            EsModoEdicion = true;
+
+            Titulo = alerta.Titulo;
+            Sector = alerta.Sector;
+            Prioridad = string.IsNullOrWhiteSpace(alerta.NivelPrioridad) ? "Media" : alerta.NivelPrioridad;
+            ReportadoPor = string.IsNullOrWhiteSpace(alerta.ReportadoPor)
+                ? (AlarmaService.UsuarioActual?.NombreUsuario ?? "Ciudadano")
+                : alerta.ReportadoPor;
+            Descripcion = alerta.Descripcion ?? string.Empty;
+            MensajeError = string.Empty;
+        }
+        else
+        {
+            LimpiarFormulario();
+        }
+    }
+
+    [RelayCommand]
+    private async Task GuardarAsync()
+    {
+        MensajeError = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(Titulo) || string.IsNullOrWhiteSpace(Sector))
+        {
+            MensajeError = "El título y el sector son obligatorios.";
+            return;
         }
 
-        [ObservableProperty]
-        private string tituloPagina = "Nueva Alerta Ciudadana";
+        string autor = string.IsNullOrWhiteSpace(ReportadoPor)
+            ? (AlarmaService.UsuarioActual?.NombreUsuario ?? "Ciudadano")
+            : ReportadoPor.Trim();
 
-        [ObservableProperty]
-        private bool isEditing;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(TituloError))]
-        [NotifyPropertyChangedFor(nameof(HasTituloError))]
-        private string titulo = string.Empty;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(UbicacionError))]
-        [NotifyPropertyChangedFor(nameof(HasUbicacionError))]
-        private string ubicacion = string.Empty;
-
-        [ObservableProperty]
-        private string descripcion = string.Empty;
-
-        [ObservableProperty]
-        private string reportadoPor = "Admin";
-
-        // Validaciones inline
-        public bool HasTituloError => string.IsNullOrWhiteSpace(Titulo);
-        public string TituloError => HasTituloError ? "El título de la alerta es obligatorio." : string.Empty;
-
-        public bool HasUbicacionError => string.IsNullOrWhiteSpace(Ubicacion);
-        public string UbicacionError => HasUbicacionError ? "Debes indicar la ubicación del reporte." : string.Empty;
-
-        [RelayCommand]
-        private async Task GuardarAlertaAsync()
+        try
         {
-            OnPropertyChanged(nameof(HasTituloError));
-            OnPropertyChanged(nameof(TituloError));
-            OnPropertyChanged(nameof(HasUbicacionError));
-            OnPropertyChanged(nameof(UbicacionError));
-
-            if (HasTituloError || HasUbicacionError)
+            if (EsModoEdicion && _alertaEnEdicion != null)
             {
-                return;
-            }
+                _alertaEnEdicion.Id = _idEditando;
+                _alertaEnEdicion.ReportadoPor = autor;
 
-            if (IsEditing && AlarmaExistente != null)
-            {
-                // Actualizar registro existente
-                AlarmaExistente.Titulo = Titulo.Trim();
-                AlarmaExistente.Sector = Ubicacion.Trim();
-                AlarmaExistente.Descripcion = Descripcion?.Trim() ?? string.Empty;
-                AlarmaExistente.ReportadoPor = string.IsNullOrWhiteSpace(ReportadoPor) ? "Anónimo" : ReportadoPor.Trim();
+                var res = await AlarmaService.ActualizarAlertaAsync(_alertaEnEdicion, Titulo, Sector, Descripcion, Prioridad);
+                if (!res.Ok)
+                {
+                    MensajeError = res.Error;
+                    return;
+                }
 
                 await Shell.Current.DisplayAlert("¡Éxito!", "La alerta ha sido actualizada correctamente.", "OK");
             }
             else
             {
-                // Crear nuevo registro
-                var nuevaAlerta = new AlarmaBasura
+                var res = await AlarmaService.EmitirAlarmaAsync(Titulo, Sector, autor, Descripcion, Prioridad);
+                if (!res.Ok)
                 {
-                    Id = Guid.NewGuid().ToString(),
-                    Titulo = Titulo.Trim(),
-                    Sector = Ubicacion.Trim(),
-                    Descripcion = Descripcion?.Trim() ?? string.Empty,
-                    ReportadoPor = string.IsNullOrWhiteSpace(ReportadoPor) ? "Anónimo" : ReportadoPor.Trim(),
-                    FechaHora = DateTime.Now,
-                    Fecha = DateTime.Now
-                };
+                    MensajeError = res.Error;
+                    return;
+                }
 
-                AlarmaService.Alertas.Insert(0, nuevaAlerta);
-                await Shell.Current.DisplayAlert("¡Éxito!", "La alerta ha sido creada correctamente.", "OK");
+                await Shell.Current.DisplayAlert("¡Éxito!", "La alerta ha sido guardada correctamente.", "OK");
             }
 
-            await Shell.Current.GoToAsync("..");
+            await NavegacionHelper.RegresarAsync();
         }
-
-        [RelayCommand]
-        private async Task EliminarAlertaFormularioAsync()
+        catch (Exception ex)
         {
-            if (AlarmaExistente == null) return;
+            MensajeError = ex.Message;
+        }
+    }
 
-            bool confirmar = await Shell.Current.DisplayAlert("Confirmar eliminación", "¿Estás seguro de que deseas eliminar esta alerta?", "Sí", "No");
+    [RelayCommand]
+    private async Task EliminarAsync()
+    {
+        if (!EsModoEdicion || _alertaEnEdicion == null) return;
+
+        try
+        {
+            bool confirmar = await Shell.Current.DisplayAlert(
+                "Confirmar eliminación",
+                $"¿Deseas eliminar la alerta '{_alertaEnEdicion.Titulo}'?",
+                "Sí", "No");
+
             if (confirmar)
             {
-                await AlarmaService.EliminarAlarmaAsync(AlarmaExistente);
+                await AlarmaService.EliminarAlarmaAsync(_alertaEnEdicion);
                 await Shell.Current.DisplayAlert("Eliminado", "La alerta fue eliminada.", "OK");
-                await Shell.Current.GoToAsync("..");
+                await NavegacionHelper.RegresarAsync();
             }
         }
-
-        private void LimpiarFormularioInterno()
+        catch (Exception ex)
         {
-            Titulo = string.Empty;
-            Ubicacion = string.Empty;
-            Descripcion = string.Empty;
-            ReportadoPor = "Admin";
+            MensajeError = ex.Message;
         }
+    }
+
+    [RelayCommand]
+    private async Task CancelarAsync()
+    {
+        await NavegacionHelper.RegresarAsync();
+    }
+
+    private void LimpiarFormulario()
+    {
+        _alertaEnEdicion = null;
+        _idEditando = 0;
+        EsModoEdicion = false;
+        Titulo = string.Empty;
+        Sector = string.Empty;
+        Prioridad = "Media";
+        ReportadoPor = AlarmaService.UsuarioActual?.NombreUsuario ?? string.Empty;
+        Descripcion = string.Empty;
+        MensajeError = string.Empty;
     }
 }

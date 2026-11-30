@@ -1,131 +1,166 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
 using Basura_Alert_RD.Models;
 using Basura_Alert_RD.Services;
 
-namespace Basura_Alert_RD.ViewModels
-{
-    [QueryProperty(nameof(PuntoExistente), "Punto")]
-    public partial class CrearPuntoViewModel : ObservableObject
-    {
-        private PuntoReciclaje _puntoExistente;
+namespace Basura_Alert_RD.ViewModels;
 
-        public PuntoReciclaje PuntoExistente
+public partial class CrearPuntoViewModel : ObservableObject, IQueryAttributable
+{
+    private PuntoReciclaje _puntoEnEdicion;
+    private int _idEditando;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TituloPantalla))]
+    [NotifyPropertyChangedFor(nameof(TextoBotonGuardar))]
+    [NotifyPropertyChangedFor(nameof(EsEdicion))]
+    private bool esModoEdicion;
+
+    public bool EsEdicion => EsModoEdicion;
+    public string TituloPantalla => EsModoEdicion ? "Editar Punto de Reciclaje" : "Nuevo Punto de Reciclaje";
+    public string TextoBotonGuardar => EsModoEdicion ? "Guardar Cambios" : "Guardar Punto";
+
+    [ObservableProperty]
+    private string nombrePunto = string.Empty;
+
+    [ObservableProperty]
+    private string ubicacion = string.Empty;
+
+    [ObservableProperty]
+    private string horario = "8:00 AM - 5:00 PM";
+
+    [ObservableProperty]
+    private string tipoMaterial = "General";
+
+    [ObservableProperty]
+    private string creadoPor = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TieneError))]
+    private string mensajeError = string.Empty;
+
+    public bool TieneError => !string.IsNullOrWhiteSpace(MensajeError);
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query != null && query.TryGetValue("Punto", out var obj) && obj is PuntoReciclaje punto)
         {
-            get => _puntoExistente;
-            set
-            {
-                SetProperty(ref _puntoExistente, value);
-                if (_puntoExistente != null)
-                {
-                    // MODO EDICIÓN
-                    IsEditing = true;
-                    TituloPagina = "Editar Punto de Reciclaje";
-                    NombrePunto = _puntoExistente.NombrePunto;
-                    Ubicacion = _puntoExistente.Ubicacion;
-                    Horario = _puntoExistente.Horario;
-                }
-                else
-                {
-                    // MODO CREACIÓN (Formulario limpio)
-                    IsEditing = false;
-                    TituloPagina = "Nuevo Punto de Reciclaje";
-                    LimpiarFormularioInterno();
-                }
-            }
+            _puntoEnEdicion = punto;
+            _idEditando = punto.Id;
+            EsModoEdicion = true;
+
+            NombrePunto = punto.NombrePunto;
+            Ubicacion = punto.Ubicacion;
+            Horario = string.IsNullOrWhiteSpace(punto.Horario) ? "8:00 AM - 5:00 PM" : punto.Horario;
+            TipoMaterial = string.IsNullOrWhiteSpace(punto.TipoMaterial) ? "General" : punto.TipoMaterial;
+            CreadoPor = string.IsNullOrWhiteSpace(punto.CreadoPor)
+                ? (Preferences.Get("UsuarioActual", null) ?? AlarmaService.UsuarioActual?.NombreUsuario ?? "Ciudadano")
+                : punto.CreadoPor;
+            MensajeError = string.Empty;
+        }
+        else
+        {
+            LimpiarFormulario();
+        }
+    }
+
+    [RelayCommand]
+    private async Task GuardarAsync()
+    {
+        MensajeError = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(NombrePunto) || string.IsNullOrWhiteSpace(Ubicacion))
+        {
+            MensajeError = "El nombre del punto y la ubicación son obligatorios.";
+            return;
         }
 
-        [ObservableProperty]
-        private string tituloPagina = "Nuevo Punto de Reciclaje";
+        string autor = !string.IsNullOrWhiteSpace(CreadoPor)
+            ? CreadoPor.Trim()
+            : (Preferences.Get("UsuarioActual", null) ?? AlarmaService.UsuarioActual?.NombreUsuario ?? "Ciudadano");
 
-        [ObservableProperty]
-        private bool isEditing;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(NombreError))]
-        [NotifyPropertyChangedFor(nameof(HasNombreError))]
-        private string nombrePunto = string.Empty;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(UbicacionError))]
-        [NotifyPropertyChangedFor(nameof(HasUbicacionError))]
-        private string ubicacion = string.Empty;
-
-        [ObservableProperty]
-        private string horario = string.Empty;
-
-        // Propiedades para las validaciones y textos de error en rojo
-        public bool HasNombreError => string.IsNullOrWhiteSpace(NombrePunto);
-        public string NombreError => HasNombreError ? "El nombre del punto es obligatorio." : string.Empty;
-
-        public bool HasUbicacionError => string.IsNullOrWhiteSpace(Ubicacion);
-        public string UbicacionError => HasUbicacionError ? "La ubicación o dirección es obligatoria." : string.Empty;
-
-        [RelayCommand]
-        private async Task GuardarPuntoAsync()
+        try
         {
-            OnPropertyChanged(nameof(HasNombreError));
-            OnPropertyChanged(nameof(NombreError));
-            OnPropertyChanged(nameof(HasUbicacionError));
-            OnPropertyChanged(nameof(UbicacionError));
-
-            if (HasNombreError || HasUbicacionError)
+            if (EsModoEdicion && _puntoEnEdicion != null)
             {
-                return; // Bloquea si hay campos obligatorios vacíos
-            }
+                _puntoEnEdicion.Id = _idEditando;
+                _puntoEnEdicion.CreadoPor = autor;
 
-            if (IsEditing && PuntoExistente != null)
-            {
-                // Actualizar registro existente
-                PuntoExistente.NombrePunto = NombrePunto.Trim();
-                PuntoExistente.Ubicacion = Ubicacion.Trim();
-                PuntoExistente.Horario = string.IsNullOrWhiteSpace(Horario) ? "8:00 AM - 5:00 PM" : Horario.Trim();
+                var res = await AlarmaService.ActualizarPuntoReciclajeAsync(_puntoEnEdicion, NombrePunto, Ubicacion, Horario, TipoMaterial);
+                if (!res.Ok)
+                {
+                    MensajeError = res.Error;
+                    return;
+                }
 
-                await Shell.Current.DisplayAlert("¡Éxito!", "Punto de reciclaje actualizado correctamente.", "OK");
+                await Shell.Current.DisplayAlert("¡Éxito!", "El punto de reciclaje ha sido actualizado correctamente.", "OK");
             }
             else
             {
-                // Crear nuevo registro
-                await AlarmaService.AgregarPuntoReciclajeAsync(
-                    NombrePunto.Trim(),
-                    Ubicacion.Trim(),
-                    string.IsNullOrWhiteSpace(Horario) ? "8:00 AM - 5:00 PM" : Horario.Trim()
-                );
+                var res = await AlarmaService.AgregarPuntoReciclajeAsync(NombrePunto, Ubicacion, Horario, TipoMaterial, autor);
+                if (!res.Ok)
+                {
+                    MensajeError = res.Error;
+                    return;
+                }
 
-                await Shell.Current.DisplayAlert("¡Éxito!", "Punto de reciclaje creado correctamente.", "OK");
+                await Shell.Current.DisplayAlert("¡Éxito!", "El punto de reciclaje ha sido guardado correctamente.", "OK");
             }
 
-            // Regresar a la pantalla anterior
-            await Shell.Current.GoToAsync("..");
+            await NavegacionHelper.RegresarAsync();
         }
-
-        [RelayCommand]
-        private async Task EliminarPuntoFormularioAsync()
+        catch (Exception ex)
         {
-            if (PuntoExistente == null) return;
+            MensajeError = ex.Message;
+        }
+    }
 
-            bool confirmar = await Shell.Current.DisplayAlert("Confirmar eliminación", "¿Estás seguro de que deseas eliminar este punto de reciclaje?", "Sí", "No");
+    [RelayCommand]
+    private async Task EliminarAsync()
+    {
+        if (!EsModoEdicion || _puntoEnEdicion == null) return;
+
+        try
+        {
+            bool confirmar = await Shell.Current.DisplayAlert(
+                "Confirmar eliminación",
+                $"¿Deseas eliminar el punto '{_puntoEnEdicion.NombrePunto}'?",
+                "Sí", "No");
+
             if (confirmar)
             {
-                await AlarmaService.EliminarPuntoReciclajeAsync(PuntoExistente);
+                await AlarmaService.EliminarPuntoReciclajeAsync(_puntoEnEdicion);
                 await Shell.Current.DisplayAlert("Eliminado", "El punto de reciclaje fue eliminado.", "OK");
-                await Shell.Current.GoToAsync("..");
+                await NavegacionHelper.RegresarAsync();
             }
         }
-
-        private void LimpiarFormularioInterno()
+        catch (Exception ex)
         {
-            NombrePunto = string.Empty;
-            Ubicacion = string.Empty;
-            Horario = string.Empty;
-
-            OnPropertyChanged(nameof(HasNombreError));
-            OnPropertyChanged(nameof(NombreError));
-            OnPropertyChanged(nameof(HasUbicacionError));
-            OnPropertyChanged(nameof(UbicacionError));
+            MensajeError = ex.Message;
         }
+    }
+
+    [RelayCommand]
+    private async Task CancelarAsync()
+    {
+        await NavegacionHelper.RegresarAsync();
+    }
+
+    private void LimpiarFormulario()
+    {
+        _puntoEnEdicion = null;
+        _idEditando = 0;
+        EsModoEdicion = false;
+        NombrePunto = string.Empty;
+        Ubicacion = string.Empty;
+        Horario = "8:00 AM - 5:00 PM";
+        TipoMaterial = "General";
+        CreadoPor = Preferences.Get("UsuarioActual", null) ?? AlarmaService.UsuarioActual?.NombreUsuario ?? string.Empty;
+        MensajeError = string.Empty;
     }
 }
